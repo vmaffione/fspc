@@ -25,7 +25,6 @@
 #include <cstdlib>
 #include <string>
 #include <stdint.h>
-#include <endian.h>
 
 using namespace std;
 

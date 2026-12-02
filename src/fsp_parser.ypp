@@ -207,7 +207,7 @@ fsp_definition:
     ;
 
 
-/* Action labels TODO: fix */
+/* Action labels may start with a name, a set, or a bracketed value/range. */
 action_labels:
     lower_case_id {
 	$$ = new ActionLabelsNode();
@@ -216,6 +216,12 @@ action_labels:
     | set {
 	$$ = new ActionLabelsNode();
         $$->addChild($1, @1);
+    }
+    | '[' action_range ']' {
+        $$ = new ActionLabelsNode();
+        $$->addChild(new OpenSquareNode(), @1);
+        $$->addChild($2, @2);
+        $$->addChild(new CloseSquareNode(), @3);
     }
     | action_labels '.' lower_case_id {
         $$ = $1;

@@ -22,6 +22,7 @@
 
 #include <cstdlib>
 #include <sstream>
+#include <stdexcept>
 #include <unistd.h>
 
 
@@ -103,7 +104,10 @@ string get_tmp_name(const string& prefix, const string& suffix)
    in the current working directory, using 'name' as a seed. */
 string get_tmp_name_cwd(const string& name)
 {
-    char *cwd = get_current_dir_name();
+    char *cwd = getcwd(NULL, 0);
+    if (!cwd) {
+        throw runtime_error("Cannot determine the current working directory");
+    }
     string ret = cwd;
     string name_ = name;
 

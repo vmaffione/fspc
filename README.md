@@ -3,6 +3,93 @@ fspc
 
 An FSP (Finite State Process) compiler + an LTS (Labeled Transition System) analysis tool.
 
+## Building from source
+
+The executable is named `fspcc`. The checkout includes a standalone build
+file at `src/Makefile.manual`; use it explicitly because there is no generated
+`Makefile` or `configure` script in the repository.
+
+Requirements: a C++11 compiler, Make, GNU Bison 3.x, Flex, Python 3, and
+ncurses headers and library. Autoconf and Automake are not needed for this route.
+
+### macOS
+
+Install the Xcode Command Line Tools if you do not already have a compiler:
+
+```sh
+xcode-select --install
+```
+
+Install a current Bison using Homebrew. Apple's `/usr/bin/bison` is too old;
+the system-provided Make, Flex, and ncurses are sufficient.
+
+```sh
+brew install bison
+```
+
+Python 3 must also be available as `python3` (`brew install python` if needed).
+From the repository root, build and check the version:
+
+```sh
+make -C src -f Makefile.manual BISON="$(brew --prefix bison)/bin/bison"
+./src/fspcc -v
+```
+
+### Linux
+
+On Debian/Ubuntu, install the build dependencies and compile:
+
+```sh
+sudo apt-get install build-essential bison flex python3 libncurses-dev
+make -C src -f Makefile.manual
+./src/fspcc -v
+```
+
+### Tests and use
+
+Run the included regression suite from `src`:
+
+```sh
+cd src
+bash tests/test.sh
+python3 tests/numeric-labels.py ./fspcc
+```
+
+From the repository root, compile an FSP model with:
+
+```sh
+./src/fspcc -i path/to/model.fsp -o model.lts
+```
+
+For subsequent builds, repeat the build command above. To remove object files
+and the executable before rebuilding, use `make -C src -f Makefile.manual clean`.
+The older grammar produces Bison deprecation/conflict warnings, and the C++
+sources produce some compiler warnings; these do not prevent the tested build.
+
+## Numeric action labels
+
+Standalone bracketed action labels are supported alongside named labels:
+
+```fsp
+BISTABLE = (trigger -> [1] -> trigger -> [0] -> BISTABLE).
+P = ([i:0..2] -> [i+1] -> P).
+```
+
+Use `[i]` for an FSP variable, without a dollar sign. Expressions, constants,
+parameters, and ranges use the same rules as indices on named actions.
+Numeric actions also work in sets, relabeling, hiding, and parallel composition.
+Like existing indexed actions (`value[1]` becomes `value.1`), bracketed labels
+are stored as decimal components: `[1]` becomes `1`, and `[1][2]` becomes `1.2`.
+The compiled LTS format is unchanged.
+
+When a numeric process prefix immediately follows `forall` indices, parentheses
+can be needed to distinguish the prefix from further replication indices:
+
+```fsp
+A = (a -> A).
+||PAIRS = forall[i:0..1][j:0..1] ([i][j]:A).
+```
+
 
 
 NAME

@@ -23,6 +23,10 @@
 /* This piece of code goes verbatim at the the top of the generated
    parser implementation. */
 
+/* Load the FSP header before Bison defines shell token macros with
+   overlapping names (YYEMPTY, ENDOF, etc.). */
+#include "fsp_parser.hpp"
+
 using namespace std;
 
 //#define YYERROR_VERBOSE

@@ -22,6 +22,12 @@
 
 #include "serializer.hpp"
 
+#ifdef __APPLE__
+#include <libkern/OSByteOrder.h>
+#else
+#include <endian.h>
+#endif
+
 #include <iostream>
 
 using namespace std;
@@ -90,7 +96,11 @@ void Serializer::integer(uint32_t v, bool raw)
 						sizeof(char));
     }
 
+#ifdef __APPLE__
+    v = OSSwapHostToLittleInt32(v);
+#else
     v = htole32(v);
+#endif
     fout.write(reinterpret_cast<const char *>(&v), sizeof(v));
 }
 
@@ -107,7 +117,11 @@ void Deserializer::integer(uint32_t &v, bool raw)
     }
 
     read(reinterpret_cast<char *>(&v), sizeof(v));
+#ifdef __APPLE__
+    v = OSSwapLittleToHostInt32(v);
+#else
     v = le32toh(v);
+#endif
 }
 
 void Serializer::stl_string(const string &s, bool raw)

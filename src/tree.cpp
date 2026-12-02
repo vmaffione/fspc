@@ -724,7 +724,8 @@ SetS fsp::TreeNode::computeActionLabels(FspDriver& c, SetS base,
        possibile variable value.
     */
     r = elements[idx]->translate(c);
-    if (idx == 0) {
+    TDCS(ActionRangeNode, range_node, elements[idx]);
+    if (idx == 0 && !range_node) {
         /* This is the first element of a label expression. We set 'base'
            to its initial value. */
         StringS *str = symbol_downcast_safe<StringS>(r);
@@ -741,9 +742,8 @@ SetS fsp::TreeNode::computeActionLabels(FspDriver& c, SetS base,
             assert(0);
         }
     } else {
-        /* Here we are in the middle (or the end) of a label expression.
-           We use the dotcat() or indexize() method to extend the current
-           'base'. */
+        /* Extend the current base, or initialize it from a leading range.
+           A leading numeric component must not gain a preceding dot. */
         TDCS(StringTreeNode, strn, elements[idx]);
         TDCS(SetNode, setn, elements[idx]);
         TDCS(ActionRangeNode, an, elements[idx]);
@@ -763,7 +763,11 @@ SetS fsp::TreeNode::computeActionLabels(FspDriver& c, SetS base,
                 /* When an action range doesn't define a variable, or when
                    such a declaration is useless since this is the end of
                    the expression, we just extend the current 'base'. */
-                base.indexize(*ar);
+                if (idx == 0) {
+                    base = *ar;
+                } else {
+                    base.indexize(*ar);
+                }
             } else {
                 /* When an action range does define a variable, we must split
                    the computation in N parts, one for each action in the
@@ -776,8 +780,13 @@ SetS fsp::TreeNode::computeActionLabels(FspDriver& c, SetS base,
                 bool ok;
 
                 for (unsigned int j=0; j<ar->size(); j++) {
-                    next_base = base;
-                    next_base.indexize((*ar)[j]);
+                    if (idx == 0) {
+                        next_base = SetS();
+                        next_base += (*ar)[j];
+                    } else {
+                        next_base = base;
+                        next_base.indexize((*ar)[j]);
+                    }
                     if (!c.ctx.insert(ar->variable, (*ar)[j])) {
                         cout << "ERROR: ctx.insert()\n";
                     }
@@ -934,9 +943,11 @@ Symbol *fsp::ActionLabelsNode::translate(FspDriver& c)
     */
     TreeNodeVecS *result = new TreeNodeVecS;
 
-    /* The leftmost part of the label expression: A single action
-       or a set of actions. */
-    do {
+    /* A leading bracketed range is handled by the same loop as subsequent
+       indices. Names and sets consume one initial child instead. */
+    unsigned int first_index = 0;
+    TDCS(OpenSquareNode, leading_square, children[0]);
+    if (!leading_square) {
         TDCS(StringTreeNode, strn, children[0]);
         TDCS(SetNode, setn, children[0]);
 
@@ -949,10 +960,11 @@ Symbol *fsp::ActionLabelsNode::translate(FspDriver& c)
         } else {
             assert(0);
         }
-    } while (0);
+        first_index = 1;
+    }
 
     /* The rest of the expression. */
-    for (unsigned int i=1; i<children.size();) {
+    for (unsigned int i=first_index; i<children.size();) {
         TDCS(PeriodNode, pn, children[i]);
         TDCS(OpenSquareNode, sqn, children[i]);
 
@@ -1031,9 +1043,15 @@ fsp::SmartPtr<fsp::Lts> fsp::TreeNode::computePrefixActions(FspDriver& c,
                     /* Single action. */
                     label = str->val;
                 } else if (se) {
-                    /* A set of actions. */
+                    /* A set or a leading action range. Preserve bindings
+                       for dependent indices and following prefix actions. */
                     label = (*se)[ indexes[j] ];
                     limits[j] = se->size();
+                    TDCS(ActionRangeNode, range, elements[j]);
+                    if (range && se->hasVariable()) {
+                        bool ok = c.ctx.insert(se->variable, label);
+                        assert(ok);
+                    }
                 } else {
                     assert(0);
                 }

@@ -2,3 +2,17 @@
 *.orig
 tags
 cscope.out
+
+# Standalone build products
+/src/Makefile.gen
+/src/deps.gv
+/src/fspcc
+/src/fsp_parser.cpp
+/src/fsp_parser.hpp
+/src/fsp_scanner.cpp
+/src/sh_parser.cpp
+/src/sh_parser.hpp
+/src/sh_scanner.cpp
+/src/preproc.cpp
+/src/location.hh
+/src/position.hh
