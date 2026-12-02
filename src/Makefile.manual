@@ -67,6 +67,7 @@ sh_scanner.cpp: sh_scanner.lpp sh_parser.hpp
 testing: normal
 	tests/test.sh
 	$(PYTHON) tests/numeric-labels.py ./fspcc
+	$(PYTHON) tests/targeted-analysis.py ./fspcc
 
 ctags: tags
 	ctags -R
