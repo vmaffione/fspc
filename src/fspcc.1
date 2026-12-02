@@ -7,10 +7,10 @@ fspcc \- An FSP compiler and LTS analysis tool
 
 .SH SYNOPSIS
 .B fspcc
-[\fI-dpgasvh\fR] [\fI-S FILE\fR] [\fI-D NUM\fR] \fI-i FILE\fR [\fI-o FILE\fR]
+[\fI-dpgasvh\fR] [\fI-P PROCESS\fR] [\fI-S FILE\fR] [\fI-D NUM\fR] \fI-i FILE\fR [\fI-o FILE\fR]
 .br
 .B fspcc
-[\fI-dpgasvh\fR] [\fI-S FILE\fR] [\fI-D NUM\fR] \fI-l FILE\fR
+[\fI-dpgasvh\fR] [\fI-P PROCESS\fR] [\fI-S FILE\fR] [\fI-D NUM\fR] \fI-l FILE\fR
 
 
 .SH DESCRIPTION
@@ -89,6 +89,14 @@ such problems, no output is produced.
 .RS 3
 Outputs a GraphViz representation file corrisponding to every LTS.
 For each process named 'P', a file called 'P.gv' is created.
+.RE
+
+.PP
+\fB\-P\fR \fIPROCESS\fR
+.RS 3
+Restricts \fB\-d\fR, \fB\-p\fR, \fB\-g\fR, and \fB\-a\fR to the exact
+compiled process name. All processes are still included in the saved LTS.
+Quote parameterized instance names, for example \fB\-P 'WORKER(3)'\fR.
 .RE
 
 .PP

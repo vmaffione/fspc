@@ -26,6 +26,7 @@ struct CompilerOptions {
     const char *input_file;
     int input_type;
     const char *output_file;
+    const char *analysis_process;
     bool deadlock;
     bool progress;
     bool graphviz;

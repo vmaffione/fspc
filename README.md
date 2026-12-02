@@ -97,8 +97,8 @@ NAME
 
 
 SYNOPSIS
-       fspcc [-dpgasvh] [-S FILE] [-D NUM] -i FILE [-o FILE]
-       fspcc [-dpgasvh] [-S FILE] [-D NUM] -l FILE
+       fspcc [-dpgasvh] [-P PROCESS] [-S FILE] [-D NUM] -i FILE [-o FILE]
+       fspcc [-dpgasvh] [-P PROCESS] [-S FILE] [-D NUM] -l FILE
 
 
 DESCRIPTION
@@ -163,6 +163,13 @@ OPTIONS
           Outputs  a  GraphViz  representation  file corrisponding to every LTS.
           For each process named 'P', a file called 'P.gv' is created.
 
+
+       -P PROCESS
+          Restricts -d, -p, -g, and -a to the exact compiled process name.
+          Compilation and the saved LTS still include all processes. Quote
+          parameterized instance names, for example -P 'WORKER(3)'.
+
+          Example: fspcc -dp -P FIELD -l field.ltsc
 
        -a
           The same as -dpg.

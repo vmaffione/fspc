@@ -33,7 +33,7 @@ using namespace std;
 void help()
 {
     cout << "fspc - A Finite State Process compiler and LTS analisys tool.\n";
-    cout << "USAGE: fspc [-dpgasSh] [-i FILE | -l FILE] [-o FILE]\n";
+    cout << "USAGE: fspcc [-dpgasSh] [-P PROCESS] [-i FILE | -l FILE] [-o FILE]\n";
     cout << "   -i FILE : Specifies FILE as the input file containing "
         "FSP definitions.\n";
     cout << "   -l FILE : Specifies FILE as the input file containing "
@@ -44,6 +44,7 @@ void help()
     cout << "   -p : Runs all the specified progress verifications on "
         "every FSP.\n";
     cout << "   -g : Outputs a graphviz representation file of every FSP.\n";
+    cout << "   -P PROCESS : Limits -d, -p, -g and -a to one compiled process.\n";
     cout << "   -a : The same as '-d -p -g'\n";
     cout << "   -s : Runs an LTS analysis interactive shell\n";
     cout << "   -S FILE : Runs an LTS analysis script\n";
@@ -70,6 +71,7 @@ void process_args(CompilerOptions& co, int argc, char **argv)
     co.input_file = NULL;
     co.input_type = CompilerOptions::InputTypeFsp;
     co.output_file = NULL;
+    co.analysis_process = NULL;
     co.deadlock = false;
     co.progress = false;
     co.graphviz = false;
@@ -77,7 +79,7 @@ void process_args(CompilerOptions& co, int argc, char **argv)
     co.script = false;
     co.max_reference_depth = 1000;
 
-    while ((ch = getopt(argc, argv, "i:l:o:adpghsvS:D:")) != -1) {
+    while ((ch = getopt(argc, argv, "i:l:o:adpghsvS:D:P:")) != -1) {
         switch (ch) {
             default:
                 cout << "\n";
@@ -99,6 +101,14 @@ void process_args(CompilerOptions& co, int argc, char **argv)
 
             case 'o':
                 co.output_file = optarg;
+                break;
+
+            case 'P':
+                if (co.analysis_process || !*optarg) {
+                    cerr << "Error: -P requires one nonempty process name\n";
+                    exit(1);
+                }
+                co.analysis_process = optarg;
                 break;
 
             case 'a':
@@ -152,6 +162,11 @@ void process_args(CompilerOptions& co, int argc, char **argv)
         cerr << "Error: Missing input file\n\n";
         help_with_suggestion();
         exit(-1);
+    }
+
+    if (co.analysis_process && !co.deadlock && !co.progress && !co.graphviz) {
+        cerr << "Error: -P requires -d, -p, -g or -a\n";
+        exit(1);
     }
 
     if (!co.output_file && !co.shell && !co.script) {

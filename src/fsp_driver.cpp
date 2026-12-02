@@ -411,6 +411,10 @@ int FspDriver::outputPhase(stringstream& ss)
 	    serp->lts(*lts, 0);
 	}
 
+        if (cop.analysis_process && it->first != cop.analysis_process) {
+            continue;
+        }
+
 	if (cop.deadlock) {
 	    lts->deadlockAnalysis(ss);
 	}
@@ -430,6 +434,9 @@ int FspDriver::outputPhase(stringstream& ss)
 	if (cop.progress) {
 	    for (jt=processes.table.begin();
 		    jt!=processes.table.end(); jt++) {
+                if (cop.analysis_process && jt->first != cop.analysis_process) {
+                    continue;
+                }
 		lts = fsp::is<fsp::Lts>(jt->second);
 		lts->progress(it->first, *pv, ss);
 	    }
@@ -459,6 +466,11 @@ int FspDriver::parse(const CompilerOptions& co)
     ret = inputPhase(ss);
     if (ret) {
         return ret;
+    }
+
+    if (cop.analysis_process && !processes.table.count(cop.analysis_process)) {
+        cerr << "Error: Compiled process '" << cop.analysis_process << "' not found\n";
+        return 1;
     }
 
     /* Run an LTS analysis script if the user asked for that. */
